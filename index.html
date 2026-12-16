@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Двійкова система: тренажер</title>
+<meta name="claude:search" content="Навчальний вебтренажер з інформатики для 8–9 класів: переведення чисел між десятковою та двійковою системами. Учень перемикає 8 бітів (128…1) і бачить суму, а потім розв’язує випадкові завдання з підказками та лічильником правильних відповідей поспіль. Світлий сучасний інтерфейс з великими кнопками.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#5d6678;--line:#dde2ee;--pri:#3b5bdb;--pri-t:#fff;--on:#3b5bdb;--off:#eef1f9;--ok:#1f9d55;--okbg:#e6f6ec;--bad:#d9480f;--badbg:#fdeee6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151f;--card:#1b2030;--text:#edf0f7;--muted:#9aa4ba;--line:#2e3550;--pri:#748ffc;--pri-t:#0f1426;--on:#748ffc;--off:#252b40;--ok:#51cf66;--okbg:#17301f;--bad:#ff922b;--badbg:#3a2314;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151f;--card:#1b2030;--text:#edf0f7;--muted:#9aa4ba;--line:#2e3550;--pri:#748ffc;--pri-t:#0f1426;--on:#748ffc;--off:#252b40;--ok:#51cf66;--okbg:#17301f;--bad:#ff922b;--badbg:#3a2314;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:clamp(22px,5vw,30px);margin:6px 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:14px;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;font-size:17px;font-weight:600;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--pri);color:var(--pri-t);border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.bit{display:flex;flex-direction:column;align-items:center;gap:6px}
+.w{font-size:13px;color:var(--muted);font-weight:600}
+.tg{width:100%;aspect-ratio:1/1.15;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--off);color:var(--muted);font-size:clamp(22px,6vw,32px);font-weight:700;cursor:pointer;font-family:ui-monospace,Consolas,monospace}
+.tg.on{background:var(--on);border-color:var(--on);color:var(--pri-t)}
+.tg.bad{border-color:var(--bad);box-shadow:0 0 0 3px var(--badbg)}
+.tg:focus-visible,.btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.sum{margin-top:16px;font-size:clamp(17px,4.4vw,22px);text-align:center;word-break:break-word}
+.big{font-size:clamp(34px,9vw,52px);font-weight:800;text-align:center;margin:4px 0;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{flex:1;min-width:140px;padding:15px 18px;border-radius:14px;border:2px solid var(--pri);background:var(--pri);color:var(--pri-t);font-size:18px;font-weight:700;cursor:pointer}
+.btn.sec{background:transparent;color:var(--pri)}
+.btn:active{transform:scale(.98)}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--text);font-size:15px;cursor:pointer;font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--pri);color:var(--pri)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.st b{display:block;font-size:28px;line-height:1.2}.st span{font-size:13px;color:var(--muted)}
+.st.hot b{color:var(--ok)}
+.fb{margin-top:14px;padding:14px;border-radius:14px;font-size:17px}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+.fb strong{display:block;margin-bottom:4px}
+.fb .t{color:var(--text)}
+input[type=number]{width:100%;padding:16px;font-size:28px;text-align:center;border-radius:14px;border:2px solid var(--line);background:var(--off);color:var(--text);font-family:ui-monospace,Consolas,monospace}
+.tip{color:var(--muted);font-size:15px;margin-top:12px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Двійкова система</h1>
+<p class="sub">Переведення чисел між десятковою та двійковою системами числення</p>
+
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="tab-learn" aria-selected="true">📘 Навчання</button>
+<button class="tab" role="tab" id="tab-train" aria-selected="false">🎯 Тренажер</button>
+</div>
+
+<section id="learn">
+<div class="card">
+<p style="margin-top:0">Натискайте на цифри <b>0</b> і <b>1</b>. Кожен розряд має свою вагу: якщо в розряді <b>1</b>, вага додається до суми.</p>
+<div class="bits" id="lbits"></div>
+<div class="sum" id="lsum"></div>
+<div class="big" id="ldec"></div>
+<div class="tip" id="lbin"></div>
+<div class="row">
+<button class="btn sec" id="lreset">Скинути</button>
+<button class="btn sec" id="lfull">Усі одиниці</button>
+</div>
+</div>
+</section>
+
+<section id="train" hidden>
+<div class="stats">
+<div class="st hot"><b id="sStreak">0</b><span>поспіль</span></div>
+<div class="st"><b id="sBest">0</b><span>рекорд</span></div>
+<div class="st"><b id="sTot">0 / 0</b><span>правильно</span></div>
+</div>
+<div class="modes">
+<button class="chip" id="m1" aria-pressed="true">10 → 2 (число в двійкове)</button>
+<button class="chip" id="m2" aria-pressed="false">2 → 10 (двійкове в число)</button>
+</div>
+<div class="card">
+<div id="task" class="tip" style="margin:0 0 4px"></div>
+<div class="big" id="target"></div>
+<div id="ans1">
+<div class="bits" id="tbits"></div>
+</div>
+<div id="ans2" hidden>
+<input type="number" id="tin" inputmode="numeric" min="0" max="255" placeholder="Введіть число" aria-label="Десяткове число">
+<div class="bits" id="wref" style="margin-top:12px"></div>
+</div>
+<div class="row">
+<button class="btn" id="check">Перевірити</button>
+<button class="btn sec" id="next">Нове число</button>
+</div>
+<div id="fb" class="fb" hidden role="status" aria-live="polite"></div>
+</div>
+</section>
+</div>
+
+<script>
+(function(){
+var W=[128,64,32,16,8,4,2,1];
+function $(i){return document.getElementById(i)}
+function bin8(n){var s=n.toString(2);while(s.length<8)s="0"+s;return s}
+function mk(box,arr,onTap){
+  box.innerHTML="";
+  W.forEach(function(w,i){
+    var d=document.createElement("div");d.className="bit";
+    var l=document.createElement("div");l.className="w";l.textContent=w;
+    var b=document.createElement("button");b.type="button";b.className="tg";
+    b.setAttribute("aria-label","Розряд "+w);
+    b.addEventListener("click",function(){arr[i]=arr[i]?0:1;onTap()});
+    d.appendChild(l);d.appendChild(b);box.appendChild(d);
+  });
+}
+function paint(box,arr,bad){
+  var bs=box.querySelectorAll(".tg");
+  for(var i=0;i<8;i++){
+    bs[i].textContent=arr[i];
+    bs[i].className="tg"+(arr[i]?" on":"")+(bad&&bad[i]?" bad":"");
+  }
+}
+function val(arr){var s=0;for(var i=0;i<8;i++)if(arr[i])s+=W[i];return s}
+function ones(arr){var p=[];for(var i=0;i<8;i++)if(arr[i])p.push(W[i]);return p}
+
+/* Tabs */
+function tab(t){
+  $("learn").hidden=t!=="learn";$("train").hidden=t!=="train";
+  $("tab-learn").setAttribute("aria-selected",t==="learn");
+  $("tab-train").setAttribute("aria-selected",t==="train");
+}
+$("tab-learn").onclick=function(){tab("learn")};
+$("tab-train").onclick=function(){tab("train");if(!target)newTask()};
+
+/* Learn */
+var L=[0,0,0,0,0,0,0,0];
+mk($("lbits"),L,renderL);
+function renderL(){
+  paint($("lbits"),L);
+  var p=ones(L),v=val(L);
+  $("lsum").textContent=p.length?p.join(" + ")+" = "+v:"Ще немає одиниць: сума = 0";
+  $("ldec").textContent=v;
+  $("lbin").textContent="Двійковий запис: "+L.join("")+"  →  десяткове число: "+v;
+}
+$("lreset").onclick=function(){for(var i=0;i<8;i++)L[i]=0;renderL()};
+$("lfull").onclick=function(){for(var i=0;i<8;i++)L[i]=1;renderL()};
+renderL();
+
+/* Trainer */
+var mode=1,target=0,A=[0,0,0,0,0,0,0,0],streak=0,best=0,ok=0,tot=0,done=false;
+mk($("tbits"),A,function(){if(!done){paint($("tbits"),A);hideFb()}});
+(function(){var box=$("wref");box.innerHTML="";W.forEach(function(w){var d=document.createElement("div");d.className="bit";d.innerHTML='<div class="w">'+w+'</div>';box.appendChild(d)})})();
+function hideFb(){$("fb").hidden=true}
+function stats(){
+  $("sStreak").textContent=streak;$("sBest").textContent=best;$("sTot").textContent=ok+" / "+tot;
+}
+function setMode(m){
+  mode=m;
+  $("m1").setAttribute("aria-pressed",m===1);$("m2").setAttribute("aria-pressed",m===2);
+  newTask();
+}
+$("m1").onclick=function(){setMode(1)};
+$("m2").onclick=function(){setMode(2)};
+function newTask(){
+  var n;do{n=1+Math.floor(Math.random()*255)}while(n===target);
+  target=n;done=false;hideFb();
+  for(var i=0;i<8;i++)A[i]=0;
+  paint($("tbits"),A);$("tin").value="";
+  $("check").disabled=false;
+  if(mode===1){
+    $("task").textContent="Запишіть число в двійковій системі (8 розрядів):";
+    $("target").textContent=target;
+    $("ans1").hidden=false;$("ans2").hidden=true;
+  }else{
+    $("task").textContent="Переведіть двійкове число в десяткове:";
+    $("target").textContent=bin8(target);
+    $("ans1").hidden=true;$("ans2").hidden=false;
+  }
+}
+$("next").onclick=newTask;
+function showFb(good,title,text){
+  var f=$("fb");f.hidden=false;f.className="fb "+(good?"ok":"no");
+  f.innerHTML="<strong>"+title+"</strong><span class='t'>"+text+"</span>";
+}
+function record(good){
+  tot++;
+  if(good){ok++;streak++;if(streak>best)best=streak}else streak=0;
+  stats();
+}
+$("check").onclick=function(){
+  if(done)return;
+  if(mode===1){
+    var v=val(A);
+    if(v===target){
+      done=true;record(true);paint($("tbits"),A);
+      showFb(true,"Правильно! 🎉",target+" = "+ones(A).join(" + ")+" → "+bin8(target));
+      $("check").disabled=true;
+    }else{
+      record(false);
+      var c=bin8(target).split("").map(Number),bad=[],wrong=[];
+      for(var i=0;i<8;i++){if(c[i]!==A[i]){bad[i]=1;wrong.push(W[i])}}
+      paint($("tbits"),A,bad);
+      showFb(false,"Ще не зовсім. Спробуйте ще раз!",
+        "Підказка: "+target+" = "+ones(c).join(" + ")+". Одиниці мають стояти лише в розрядах "+ones(c).join(", ")+". "+
+        "Червоним позначено розряди з помилкою: "+wrong.join(", ")+". "+
+        "Ваша сума зараз: "+(ones(A).join(" + ")||"0")+" = "+v+".");
+    }
+  }else{
+    var raw=$("tin").value.trim();
+    if(raw===""||isNaN(Number(raw))){showFb(false,"Введіть число","Складіть ваги розрядів, під якими стоять одиниці, і впишіть суму.");return}
+    var u=Number(raw),c2=bin8(target).split("").map(Number);
+    if(u===target){
+      done=true;record(true);
+      showFb(true,"Правильно! 🎉",bin8(target)+" = "+ones(c2).join(" + ")+" = "+target);
+      $("check").disabled=true;
+    }else{
+      record(false);
+      showFb(false,"Не збігається. Спробуйте ще раз!",
+        "Підказка: одиниці стоять у розрядах "+ones(c2).join(", ")+". Складіть саме ці ваги: "+ones(c2).join(" + ")+". "+
+        "Ви ввели "+u+(u>target?", це забагато.":", це замало."));
+    }
+  }
+};
+$("tin").addEventListener("keydown",function(e){if(e.key==="Enter")$("check").click()});
+stats();
+})();
+</script>
+</body>
+</html>
